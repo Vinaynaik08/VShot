@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>ReactionSnap — One Spacebar Recording</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #ffffff;
+      color: #1a2c3e;
+      line-height: 1.5;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* soft light blue gradient background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 0% 0%, rgba(219, 234, 254, 0.4) 0%, rgba(255, 255, 255, 0.95) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* minimal geometric pattern - very subtle */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z' fill='none' stroke='%233b82f6' stroke-width='0.3' opacity='0.08'/%3E%3C/svg%3E");
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* header - clean minimal */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding: 0.75rem 0;
+      margin-bottom: 3.5rem;
+      border-bottom: 1px solid #e8f0fe;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.15);
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #1e293b;
+    }
+
+    .version-badge {
+      background: #f0f6ff;
+      padding: 0.35rem 1rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #3b82f6;
+    }
+
+    /* hero section - clean white */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .hero-content {
+      flex: 1.2;
+      min-width: 280px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #f0f6ff;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #3b82f6;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-content h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .highlight {
+      color: #3b82f6;
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: #475569;
+      max-width: 520px;
+      margin-bottom: 1.8rem;
+      line-height: 1.6;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .feature-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      padding: 0.4rem 1rem 0.4rem 0.8rem;
+      border-radius: 50px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #334155;
+      transition: all 0.2s;
+    }
+
+    .feature-chip:hover {
+      border-color: #3b82f6;
+      background: #f8fcff;
+      transform: translateY(-1px);
+    }
+
+    .download-btn {
+      background: #3b82f6;
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.2);
+    }
+
+    .download-btn:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59,130,246,0.25);
+    }
+
+    .hero-visual {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .demo-card {
+      background: white;
+      padding: 2rem;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      border-radius: 28px;
+      border: 1px solid #eef2ff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+      transition: all 0.3s ease;
+    }
+
+    .demo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 32px -12px rgba(59,130,246,0.12);
+      border-color: #dbeafe;
+    }
+
+    .rec-ring {
+      background: linear-gradient(135deg, #f8fcff, #ffffff);
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.2rem;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .space-key {
+      background: #f8fafc;
+      display: inline-block;
+      padding: 0.5rem 1.4rem;
+      border-radius: 50px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      margin: 0.8rem 0 0.5rem;
+      transition: all 0.1s;
+    }
+
+    .demo-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.8rem;
+    }
+
+    /* three info cards */
+    .info-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 3rem 0 2.5rem;
+    }
+
+    .info-card {
+      flex: 1;
+      background: white;
+      padding: 1.6rem;
+      border-radius: 24px;
+      border: 1px solid #eef2ff;
+      transition: all 0.25s;
+    }
+
+    .info-card:hover {
+      border-color: #bfdbfe;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(59,130,246,0.06);
+    }
+
+    .info-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .info-card h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #0f172a;
+    }
+
+    .info-card p {
+      color: #5b6e8c;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .folder-path {
+      background: #f8fafc;
+      padding: 0.5rem;
+      border-radius: 14px;
+      font-family: monospace;
+      font-size: 0.7rem;
+      margin-top: 0.8rem;
+      color: #3b82f6;
+      border: 1px solid #eef2ff;
+    }
+
+    /* workflow section minimal */
+    .workflow {
+      background: #fafcff;
+      border-radius: 28px;
+      padding: 1.8rem;
+      margin: 2.5rem 0;
+      text-align: center;
+      border: 1px solid #eef2ff;
+    }
+
+    .workflow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.2rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .step-number {
+      background: #eff6ff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #3b82f6;
+      font-size: 0.9rem;
+    }
+
+    .step-text {
+      font-size: 0.85rem;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    /* footer */
+    .footer {
+      margin-top: 4rem;
+      padding-top: 1.8rem;
+      text-align: center;
+      border-top: 1px solid #eef2ff;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #1e293b;
+      color: white;
+      padding: 0.7rem 1.6rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 3D cursor styles */
+    .cursor-main {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 2px 4px rgba(59,130,246,0.3));
+      transition: transform 0.08s linear;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border: 1.5px solid rgba(59,130,246,0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s;
+    }
+
+    .cursor-dot {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: #3b82f6;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(59,130,246,0.6);
+      transition: 0.02s linear;
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        padding: 1.2rem;
+      }
+      .hero-content h1 {
+        font-size: 2.2rem;
+      }
+      .cursor-main, .cursor-ring, .cursor-dot {
+        display: none;
+      }
+      * {
+        cursor: auto;
+      }
+    }
+
+    button {
+      background: none;
+      border: none;
+    }
+
+    .space-key:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- header -->
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <span>⚡</span>
+      </div>
+      <div class="logo-text">ReactionSnap</div>
+    </div>
+    <div class="version-badge">v2.0 · for creators</div>
+  </div>
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">✦ one spacebar workflow</div>
+      <h1>
+        Record <span class="highlight">camera, mic & screen</span><br>
+        with a single key
+      </h1>
+      <p class="hero-desc">
+        Built for reaction video makers. Open the app, press <strong>spacebar</strong> — 
+        instantly your webcam, microphone, and entire display start recording. 
+        Stop with the same key. Files save locally, ready to edit.
+      </p>
+      <div class="feature-list">
+        <div class="feature-chip"><span>🎥</span> Webcam + Mic</div>
+        <div class="feature-chip"><span>🖥️</span> Full screen capture</div>
+        <div class="feature-chip"><span>⚡</span> Zero-latency trigger</div>
+        <div class="feature-chip"><span>💾</span> Local MP4 storage</div>
+      </div>
+      <button id="downloadBtn" class="download-btn">
+        <span>⬇️</span> Download for Windows
+      </button>
+      <p style="font-size: 0.7rem; margin-top: 1rem; color: #8ba0bc;">Windows 10/11 • 28 MB • lightweight installer</p>
+    </div>
+    <div class="hero-visual">
+      <div class="demo-card">
+        <div class="rec-ring">
+          <span>🎬</span>
+        </div>
+        <div class="space-key">
+          ␣  SPACEBAR  ␣
+        </div>
+        <div class="demo-text">
+          triggers camera + mic + screen<br>
+          <span style="font-size: 0.7rem; color:#3b82f6;">stop with same key — auto-save</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- info cards -->
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-icon">🎯</div>
+      <h3>Made for creators</h3>
+      <p>No more juggling OBS scenes or multiple recorders. Perfect for Let's Plays, commentary, and live reactions.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">⚙️</div>
+      <h3>How it works</h3>
+      <p>Press spacebar → camera, mic & full HD screen capture start simultaneously. Press again to stop.</p>
+      <div class="folder-path">📁 Videos/ReactionSnap</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">🔒</div>
+      <h3>100% local & private</h3>
+      <p>No cloud uploads, no subscriptions. Your footage never leaves your machine. Fast & private.</p>
+    </div>
+  </div>
+
+  <!-- workflow minimal -->
+  <div class="workflow">
+    <div style="font-weight: 500; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #3b82f6;">simple workflow</div>
+    <div style="font-size: 1.2rem; font-weight: 600; margin: 0.5rem 0; color:#0f172a;">From spacebar to final cut</div>
+    <div class="workflow-steps">
+      <div class="step"><div class="step-number">1</div><div class="step-text">Open ReactionSnap</div></div>
+      <div class="step"><div class="step-number">2</div><div class="step-text">Press spacebar</div></div>
+      <div class="step"><div class="step-number">3</div><div class="step-text">React & record</div></div>
+      <div class="step"><div class="step-number">4</div><div class="step-text">Press spacebar → saved</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>© 2025 ReactionSnap — designed for reaction video makers. Clean, fast, local.</p>
+  </div>
+</div>
+
+<div id="toastMessage" class="toast">⬇️ Downloading ReactionSnap Setup...</div>
+
+<!-- 3D cursor elements -->
+<div class="cursor-main" id="cursorMain">
+  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M7 4L22 14L7 24L10 14L7 4Z" fill="rgba(59,130,246,0.85)" stroke="white" stroke-width="1.2"/>
+    <circle cx="14" cy="14" r="2" fill="white"/>
+  </svg>
+</div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<script>
+  (function() {
+    // ========== 3D CURSOR ==========
+    const cursorMain = document.getElementById('cursorMain');
+    const cursorRing = document.getElementById('cursorRing');
+    const cursorDot = document.getElementById('cursorDot');
+    
+    let mouseX = 0, mouseY = 0;
+    
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      
+      if (cursorMain) {
+        cursorMain.style.transform = `translate(${mouseX}px, ${mouseY}px) rotate(${mouseX * 0.1}deg)`;
+      }
+      if (cursorDot) {
+        cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      }
+      if (cursorRing) {
+        cursorRing.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      }
+    });
+    
+    // hover effects on interactive elements
+    const interactive = document.querySelectorAll('button, .download-btn, .feature-chip, .info-card, .space-key');
+    interactive.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        if (cursorRing) {
+          cursorRing.style.width = '58px';
+          cursorRing.style.height = '58px';
+          cursorRing.style.borderColor = '#3b82f6';
+          cursorRing.style.borderWidth = '2px';
+        }
+        if (cursorMain) {
+          cursorMain.style.transform = `translate(${mouseX}px, ${mouseY}px) rotate(${mouseX * 0.15}deg) scale(1.1)`;
+        }
+      });
+      el.addEventListener('mouseleave', () => {
+        if (cursorRing) {
+          cursorRing.style.width = '44px';
+          cursorRing.style.height = '44px';
+          cursorRing.style.borderColor = 'rgba(59,130,246,0.35)';
+          cursorRing.style.borderWidth = '1.5px';
+        }
+        if (cursorMain) {
+          cursorMain.style.transform = `translate(${mouseX}px, ${mouseY}px) rotate(${mouseX * 0.1}deg) scale(1)`;
+        }
+      });
+    });
+    
+    // ========== DOWNLOAD LOGIC ==========
+    const EXE_FILE_NAME = "ReactionSnap_Setup.exe";
+    const DOWNLOAD_PATH = "assets/" + EXE_FILE_NAME;
+    const downloadButton = document.getElementById("downloadBtn");
+    const toast = document.getElementById("toastMessage");
+    let toastTimeout = null;
+    
+    function showToast(message, isError = false) {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toast.textContent = message || (isError ? "⚠️ Download issue — try again" : "⬇️ Downloading ReactionSnap Setup...");
+      toast.classList.add("show");
+      if (isError) {
+        toast.style.background = "rgba(180, 50, 50, 0.95)";
+      } else {
+        toast.style.background = "rgba(30, 41, 59, 0.95)";
+      }
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+        if (isError) {
+          setTimeout(() => {
+            toast.style.background = "rgba(30, 41, 59, 0.95)";
+          }, 300);
+        }
+      }, 3000);
+    }
+    
+    function performDownload() {
+      const link = document.createElement('a');
+      link.href = DOWNLOAD_PATH;
+      link.download = EXE_FILE_NAME;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`⬇️ Downloading ${EXE_FILE_NAME} ...`, false);
+    }
+    
+    function verifyAndDownload() {
+      fetch(DOWNLOAD_PATH, { method: 'HEAD', cache: 'no-store' })
+        .then(response => {
+          if (!response.ok && response.status !== 0) {
+            console.warn(`Warning: ${EXE_FILE_NAME} may be missing in assets folder.`);
+            showToast(`⚠️ Setup file not found — ensure "${EXE_FILE_NAME}" is in /assets/`, true);
+            performDownload();
+          } else {
+            performDownload();
+          }
+        })
+        .catch(() => {
+          showToast(`⬇️ Starting download...`, false);
+          performDownload();
+        });
+    }
+    
+    if (downloadButton) {
+      downloadButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        verifyAndDownload();
+      });
+    }
+    
+    // spacebar visual effect
+    const spaceKey = document.querySelector('.space-key');
+    if (spaceKey) {
+      spaceKey.addEventListener('click', () => {
+        spaceKey.style.transform = 'scale(0.95)';
+        setTimeout(() => { spaceKey.style.transform = ''; }, 120);
+      });
+    }
+    
+    console.log("ReactionSnap — clean minimal UI, white/light blue, 15% curves, 3D cursor active");
+  })();
+</script>
+</body>
+</html>
